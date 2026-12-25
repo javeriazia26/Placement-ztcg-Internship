@@ -1,0 +1,12 @@
+[extend]
+useDefault = true   # keeps built-in rules, including private keys
+
+[[rules]]
+id = "env-file"
+description = "Committed .env file"
+path = '''(^|/)\.env(\.(local|dev|prod))?$'''
+
+[[rules]]
+id = "bearer-token"
+description = "Hardcoded bearer token"
+regex = '''(?i)bearer\s+[a-z0-9._\-]{20,}'''
