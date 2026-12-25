@@ -51,7 +51,6 @@ def idor_probe(rng, ts):
             status = 200
         else:
             status = 403
-        status = 403                  # TODO 1: sometimes 200
         events.append({
             "timestamp": ts.isoformat(),
             "src_ip": IPS[attacker],
@@ -86,9 +85,9 @@ def generate(seed=42, n=500):
 
     return events[:n]
 
-os.makedirs("sample_logs", exist_ok=True)
-with open("sample_logs/auth_api.jsonl", "w", newline="\n") as file:
-    for event in generate():
-        file.write(json.dumps(event) + "\n")
-
-print("Saved sample_logs/auth_api.jsonl")
+if __name__ == "__main__":
+    os.makedirs("sample_logs", exist_ok=True)
+    with open("sample_logs/auth_api.jsonl", "w", newline="\n") as file:
+        for event in generate():
+            file.write(json.dumps(event) + "\n")
+    print("Saved sample_logs/auth_api.jsonl")
