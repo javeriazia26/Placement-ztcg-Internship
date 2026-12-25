@@ -1,4 +1,5 @@
 import json
+import os
 import random
 from datetime import datetime, timedelta, timezone
 
@@ -65,17 +66,29 @@ def idor_probe(rng, ts):
         ts += timedelta(seconds=rng.randint(1, 5))   # TODO 5
     return events
 
-rng = random.Random(42)
-ts = datetime(2026, 1, 1, tzinfo=timezone.utc)
+def generate(seed=42, n=500):
+    rng = random.Random(seed)
+    ts = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    events = []
 
-for _ in range(5):
-    print(json.dumps(normal_event(rng, ts)))
-    ts += timedelta(seconds=rng.randint(1, 30))
-    
-for event in brute_force(rng, ts):
-    print(json.dumps(event))
-    
-ts += timedelta(minutes=1)
+    while len(events) < n:
+        kind = rng.choices(["normal", "brute", "idor"], weights=[94, 3, 3])[0]
 
-for event in idor_probe(rng, ts):
-    print(json.dumps(event))
+        if kind == "normal":
+            events.append(normal_event(rng, ts))
+        elif kind == "brute":
+            events.extend(brute_force(rng, ts))   # TODO 1
+        else:
+            events.extend(idor_probe(rng, ts))   # TODO 2
+
+        last = datetime.fromisoformat(events[-1]["timestamp"])
+        ts = last + timedelta(seconds=rng.randint(1, 30))
+
+    return events[:n]
+
+os.makedirs("sample_logs", exist_ok=True)
+with open("sample_logs/auth_api.jsonl", "w", newline="\n") as file:
+    for event in generate():
+        file.write(json.dumps(event) + "\n")
+
+print("Saved sample_logs/auth_api.jsonl")
