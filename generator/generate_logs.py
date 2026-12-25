@@ -41,6 +41,30 @@ def brute_force(rng, ts):
         ts += timedelta(seconds=rng.randint(1, 3))
     return events
 
+def idor_probe(rng, ts):
+    attacker = rng.choice(USERS)
+    events = []
+    for number in range(104, 110):
+        victim = f"u{number}"
+        if rng.random() < 0.1:        # TODO 1
+            status = 200
+        else:
+            status = 403
+        status = 403                  # TODO 1: sometimes 200
+        events.append({
+            "timestamp": ts.isoformat(),
+            "src_ip": IPS[attacker],
+            "user_id": attacker,           # TODO 2
+            "method": "GET",
+            "path": f"/api/users/{victim}/orders",   # TODO 3
+            "resource_owner_id": victim, # TODO 4
+            "status": status,
+            "user_agent": "Mozilla/5.0",
+            "label": "idor_probe",
+        })
+        ts += timedelta(seconds=rng.randint(1, 5))   # TODO 5
+    return events
+
 rng = random.Random(42)
 ts = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
@@ -49,4 +73,9 @@ for _ in range(5):
     ts += timedelta(seconds=rng.randint(1, 30))
     
 for event in brute_force(rng, ts):
+    print(json.dumps(event))
+    
+ts += timedelta(minutes=1)
+
+for event in idor_probe(rng, ts):
     print(json.dumps(event))
